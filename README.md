@@ -11,4 +11,5 @@ Do the followings after logging in Linux machine through your terminal:
 =========================================================================
 <br>
 <br>
-- Very first command must type: sudo apt update. This updates your linux machine to latest. 
+- Very first command must type: sudo apt update. This updates your linux machine to latest.
+- sudo apt install docker.io = This installs docker into your machine. 
