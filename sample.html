@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Lab — Interactive Dark Playground</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Dynamic Theme CSS Variables */
+    :root {
+      --accent-1: #06b6d4; /* Cyan */
+      --accent-2: #a855f7; /* Purple */
+      --accent-rgb-1: 6, 182, 212;
+      --accent-rgb-2: 168, 85, 247;
+      --bg-base: #07090f;
+      --card-bg: rgba(15, 23, 42, 0.55);
+      --card-border: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism utility */
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Animated glowing headline */
+    .glow-text {
+      background: linear-gradient(90deg, var(--accent-1), #ffffff, var(--accent-2), var(--accent-1));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientFlow 7s ease infinite;
+      filter: drop-shadow(0 0 24px rgba(var(--accent-rgb-1), 0.35));
+    }
+
+    @keyframes gradientFlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Subtle grid overlay behind glass */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      box-shadow: 0 0 12px var(--accent-1);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* 3D Tilt Card */
+    .tilt-stage {
+      perspective: 1000px;
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22), transparent 60%);
+    }
+
+    /* Click ripple & sparkle particles */
+    .ripple-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--accent-1);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      animation: rippleOut 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes rippleOut {
+      to {
+        transform: translate(-50%, -50%) scale(4.5);
+        opacity: 0;
+      }
+    }
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkleFly 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkleFly {
+      to {
+        transform: translate(var(--tx), var(--ty)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Drum pad active glow */
+    .pad-btn {
+      transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .pad-btn.active {
+      transform: scale(0.94);
+      border-color: var(--pad-color);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 28px var(--pad-color), inset 0 0 18px var(--pad-color);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+
+  <!-- Full-screen Interactive Particle Canvas -->
+  <canvas id="particleCanvas" class="fixed inset-0 z-0 w-full h-full"></canvas>
+
+  <!-- Subtle Ambient Grid Overlay -->
+  <div class="fixed inset-0 z-0 bg-grid pointer-events-none"></div>
+
+  <!-- Main Content Layer -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Sticky Glass Header -->
+    <header class="sticky top-0 z-40 px-4 pt-4">
+      <nav class="max-w-6xl mx-auto glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-2.5 group">
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center font-mono font-bold text-sm text-white shadow-lg transition-transform group-hover:rotate-12"
+                style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+            A
+          </span>
+          <span class="font-semibold tracking-tight text-sm sm:text-base">Aether<span class="opacity-60 font-normal">Lab</span></span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+          <a href="#canvas-controls" class="hover:text-white transition-colors">Canvas</a>
+          <a href="#playground" class="hover:text-white transition-colors">Playground</a>
+          <a href="#palettes" class="hover:text-white transition-colors">Palettes</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="liveClock" class="font-mono text-xs sm:text-sm px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 tabular-nums">
+            00:00:00
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="max-w-6xl w-full mx-auto px-4 pt-12 pb-10 sm:pt-20 sm:pb-14">
+      <div class="glass rounded-3xl p-6 sm:p-12 text-center relative overflow-hidden reveal visible">
+        <!-- Ambient corner glow -->
+        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-25 pointer-events-none"
+             style="background: var(--accent-1);"></div>
+        <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full blur-3xl opacity-25 pointer-events-none"
+             style="background: var(--accent-2);"></div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300 mb-6">
+          <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent-1);"></span>
+          Interactive Web Playground • Move your cursor anywhere
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-tight mb-5 glow-text">
+          Build. Play. Glow.
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-slate-300 text-sm sm:text-lg leading-relaxed mb-8">
+          A tactile dark-mode sandbox powered by HTML5 Canvas, CSS 3D transforms, and the Web Audio API.
+          Tweak the live constellation field, jam on neon synth pads, test your reflexes, and grab custom gradients.
+        </p>
+
+        <!-- Theme Switcher Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+          <button data-theme="neon" class="theme-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-cyan-400/50 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 transition-all flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500"></span>
+            Neon Cyan / Purple
+          </button>
+          <button data-theme="emerald" class="theme-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/5 text-slate-300 hover:border-emerald-400/40 hover:text-emerald-200 transition-all flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"></span>
+            Cyber Emerald
+          </button>
+          <button data-theme="sunset" class="theme-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/5 text-slate-300 hover:border-orange-400/40 hover:text-orange-200 transition-all flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-orange-400 to-pink-500"></span>
+            Solar Sunset
+          </button>
+        </div>
+
+        <a href="#playground" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-semibold text-sm text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
+           style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+          Launch Playground
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Particle Canvas Controls Bar -->
+    <section id="canvas-controls" class="max-w-6xl w-full mx-auto px-4 pb-10 reveal">
+      <div class="glass rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-semibold text-white">Constellation Engine</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Tune the live background particle physics in real time.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 flex-1 max-w-2xl">
+          <label class="flex flex-col gap-2">
+            <div class="flex justify-between text-xs text-slate-300">
+              <span>Particle Speed</span>
+              <span id="speedVal" class="font-mono text-white">1.0x</span>
+            </div>
+            <input id="speedSlider" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </label>
+
+          <label class="flex flex-col gap-2">
+            <div class="flex justify-between text-xs text-slate-300">
+              <span>Link Radius</span>
+              <span id="radiusVal" class="font-mono text-white">130px</span>
+            </div>
+            <input id="radiusSlider" type="range" min="60" max="220" step="10" value="130" />
+          </label>
+
+          <div class="flex flex-col gap-2">
+            <span class="text-xs text-slate-300">Cursor Mode</span>
+            <div class="flex rounded-xl bg-white/5 p-1 border border-white/10">
+              <button id="modeAttract" class="flex-1 py-1 text-xs font-medium rounded-lg bg-white/15 text-white transition-all">Attract</button>
+              <button id="modeRepel" class="flex-1 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition-all">Repel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Playground Grid -->
+    <section id="playground" class="max-w-6xl w-full mx-auto px-4 pb-16 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1 reveal">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Interactive Playground</h2>
+          <p class="text-sm text-slate-400">Four hands-on micro-experiences running natively in your browser.</p>
+        </div>
+        <span class="text-xs font-mono text-slate-400">Click, hover, or tap pads</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 1. 3D Tilt Glow Card & Sparkle Burst -->
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between reveal">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-white">3D Tilt &amp; Sparkle Card</h3>
+              <p class="text-xs text-slate-400">Hover for perspective tilt • Click anywhere on the card for a burst</p>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">CSS 3D</span>
+          </div>
+
+          <div class="tilt-stage flex-1 flex items-center justify-center py-4">
+            <div id="tiltCard" class="tilt-card w-full h-60 rounded-2xl border border-white/15 p-6 flex flex-col justify-between cursor-pointer select-none"
+                 style="background: linear-gradient(135deg, rgba(var(--accent-rgb-1), 0.22), rgba(15, 23, 42, 0.92), rgba(var(--accent-rgb-2), 0.25));">
+              <div id="tiltGlare" class="tilt-glare"></div>
+              <div class="flex items-center justify-between relative z-10">
+                <span class="font-mono text-xs tracking-widest uppercase text-slate-300">Aether Pass</span>
+                <span class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-sm">✦</span>
+              </div>
+              <div class="relative z-10">
+                <div class="text-2xl font-bold tracking-tight text-white mb-1">Tap for Sparks</div>
+                <div class="text-xs text-slate-300 font-mono">Click bursts: <span id="burstCount" class="text-white font-semibold">0</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Web Audio API Mini Synth / Drum Pad -->
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between reveal">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-white">Neon Mini Synth &amp; Pads</h3>
+              <p class="text-xs text-slate-400">Tap pads or press keys <span class="font-mono text-slate-200">A S D F G H</span></p>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Web Audio</span>
+          </div>
+
+          <div id="padGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1">
+            <button data-sound="kick" data-key="a" style="--pad-color:#06b6d4" class="pad-btn h-28 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-1 hover:bg-white/10">
+              <span class="font-semibold text-sm text-white">Kick</span>
+              <span class="font-mono text-[11px] text-slate-400">A</span>
+            </button>
+            <button data-sound="snare" data-key="s" style="--pad-color:#a855f7" class="pad-btn h-28 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-1 hover:bg-white/10">
+              <span class="font-semibold text-sm text-white">Snare</span>
+              <span class="font-mono text-[11px] text-slate-400">S</span>
+            </button>
+            <button data-sound="hihat" data-key="d" style="--pad-color:#10b981" class="pad-btn h-28 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-1 hover:bg-white/10">
+              <span class="font-semibold text-sm text-white">Hi-Hat</span>
+              <span class="font-mono text-[11px] text-slate-400">D</span>
+            </button>
+            <button data-sound="synth1" data-key="f" style="--pad-color:#f97316" class="pad-btn h-28 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-1 hover:bg-white/10">
+              <span class="font-semibold text-sm text-white">Chord C</span>
+              <span class="font-mono text-[11px] text-slate-400">F</span>
+            </button>
+            <button data-sound="synth2" data-key="g" style="--pad-color:#ec4899" class="pad-btn h-28 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-1 hover:bg-white/10">
+              <span class="font-semibold text-sm text-white">Chord F</span>
+              <span class="font-mono text-[11px] text-slate-400">G</span>
+            </button>
+            <button data-sound="laser" data-key="h" style="--pad-color:#eab308" class="pad-btn h-28 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-1 hover:bg-white/10">
+              <span class="font-semibold text-sm text-white">Pulse</span>
+              <span class="font-mono text-[11px] text-slate-400">H</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Reaction Speed Mini-Game -->
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between reveal">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-white">Reaction Speed Test</h3>
+              <p class="text-xs text-slate-400">Wait for green, then click as fast as possible.</p>
+            </div>
+            <div class="flex gap-2 font-mono text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Last: <strong id="lastScore" class="text-white">--</strong></span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Best: <strong id="bestScore" class="text-emerald-300">--</strong></span>
+            </div>
+          </div>
+
+          <button id="reactionBox" class="w-full h-56 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-800/70 transition-colors flex flex-col items-center justify-center gap-2 select-none px-4 text-center">
+            <span id="reactionIcon" class="text-3xl">⚡</span>
+            <span id="reactionTitle" class="text-xl font-bold text-white">Click to Start</span>
+            <span id="reactionSub" class="text-xs text-slate-400">Measure your reflex time in milliseconds</span>
+          </button>
+        </div>
+
+        <!-- 4. Color Palette & Gradient Generator -->
+        <div id="palettes" class="glass rounded-3xl p-6 flex flex-col justify-between reveal">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-white">Gradient &amp; Palette Studio</h3>
+              <p class="text-xs text-slate-400">Click any swatch or the CSS bar to copy to clipboard.</p>
+            </div>
+            <button id="genGradientBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white transition-transform hover:scale-105 active:scale-95"
+                    style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+              Generate New
+            </button>
+          </div>
+
+          <div id="gradientPreview" class="w-full h-28 rounded-2xl border border-white/15 mb-4 cursor-pointer flex items-end justify-end p-3 transition-transform hover:scale-[1.01]"
+               title="Click to copy CSS gradient">
+            <span class="font-mono text-[11px] bg-black/50 backdrop-blur px-2.5 py-1 rounded-lg text-white border border-white/10">Copy CSS</span>
+          </div>
+
+          <div id="swatchRow" class="grid grid-cols-3 gap-3 mb-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="gradientCode" class="font-mono text-[11px] sm:text-xs text-slate-300 bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 truncate cursor-pointer hover:border-white/25 transition-colors">
+            background: linear-gradient(135deg, #06b6d4, #a855f7);
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto px-4 pb-8 pt-4">
+      <div class="max-w-6xl mx-auto text-center text-xs text-slate-500">
+        Aether Lab • Built in a single self-contained HTML file with Tailwind CSS, Canvas 2D &amp; Web Audio API.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl glass text-sm font-medium text-white border border-white/15 opacity-0 pointer-events-none translate-y-4 transition-all duration-300 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Copied to clipboard!</span>
+  </div>
+
+  <script>
+    /* ============================
+       1. LIVE CLOCK & THEME SYSTEM
+    ============================ */
+    const clockEl = document.getElementById('liveClock');
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString([], { hour12: false });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const themes = {
+      neon: {
+        c1: '#06b6d4', c2: '#a855f7',
+        rgb1: '6, 182, 212', rgb2: '168, 85, 247',
+        btnClass: 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
+      },
+      emerald: {
+        c1: '#10b981', c2: '#2dd4bf',
+        rgb1: '16, 185, 129', rgb2: '45, 212, 191',
+        btnClass: 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
+      },
+      sunset: {
+        c1: '#f97316', c2: '#ec4899',
+        rgb1: '249, 115, 22', rgb2: '236, 72, 153',
+        btnClass: 'border-orange-400/50 bg-orange-500/15 text-orange-200'
+      }
+    };
+
+    let currentTheme = themes.neon;
+    const root = document.documentElement;
+    const themeButtons = document.querySelectorAll('.theme-btn');
+
+    themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.theme;
+        currentTheme = themes[key];
+        root.style.setProperty('--accent-1', currentTheme.c1);
+        root.style.setProperty('--accent-2', currentTheme.c2);
+        root.style.setProperty('--accent-rgb-1', currentTheme.rgb1);
+        root.style.setProperty('--accent-rgb-2', currentTheme.rgb2);
+
+        themeButtons.forEach((b) => {
+          b.classList.remove(
+            'border-cyan-400/50', 'bg-cyan-500/15', 'text-cyan-200',
+            'border-emerald-400/50', 'bg-emerald-500/15', 'text-emerald-200',
+            'border-orange-400/50', 'bg-orange-500/15', 'text-orange-200'
+          );
+          b.classList.add('border-white/10', 'bg-white/5', 'text-slate-300');
+        });
+        btn.classList.remove('border-white/10', 'bg-white/5', 'text-slate-300');
+        btn.classList.add(...currentTheme.btnClass.split(' '));
+        showToast(`Theme switched to ${btn.textContent.trim()}`);
+      });
+    });
+
+    /* ============================
+       2. TOAST & CLIPBOARD HELPER
+    ============================ */
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2200);
+    }
+
+    function copyText(text, label) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(label || `Copied: ${text}`);
+      } catch (e) {
+        showToast('Press Ctrl/Cmd+C to copy');
+      }
+      document.body.removeChild(temp);
+    }
+
+    /* ============================
+       3. PARTICLE CONSTELLATION
+    ============================ */
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0;
+    let speedMultiplier = 1.0;
+    let linkRadius = 130;
+    let cursorMode = 'attract';
+    const mouse = { x: null, y: null, radius: 170 };
+    let particles = [];
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      const count = Math.min(95, Math.max(38, Math.floor((width * height) / 14000)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: (Math.random() - 0.5) * 0.9,
+        r: Math.random() * 2 + 1.2,
+        alt: Math.random() > 0.5
+      }));
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx * speedMultiplier;
+        p.y += p.vy * speedMultiplier;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        // Cursor attract / repel
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < mouse.radius && dist > 1) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            const dir = cursorMode === 'attract' ? 1 : -1;
+            p.x += (dx / dist) * force * 2.2 * dir;
+            p.y += (dy / dist) * force * 2.2 * dir;
+          }
+        }
+
+        // Draw particle node
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.alt ? currentTheme.c1 : currentTheme.c2;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = p.alt ? currentTheme.c1 : currentTheme.c2;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Connect nearby nodes
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < linkRadius) {
+            const alpha = (1 - dist / linkRadius) * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(${p.alt ? currentTheme.rgb1 : currentTheme.rgb2}, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    // Canvas controls
+    const speedSlider = document.getElementById('speedSlider');
+    const radiusSlider = document.getElementById('radiusSlider');
+    const modeAttract = document.getElementById('modeAttract');
+    const modeRepel = document.getElementById('modeRepel');
+
+    speedSlider.addEventListener('input', (e) => {
+      speedMultiplier = parseFloat(e.target.value);
+      document.getElementById('speedVal').textContent = `${speedMultiplier.toFixed(1)}x`;
+    });
+
+    radiusSlider.addEventListener('input', (e) => {
+      linkRadius = parseInt(e.target.value, 10);
+      document.getElementById('radiusVal').textContent = `${linkRadius}px`;
+    });
+
+    modeAttract.addEventListener('click', () => {
+      cursorMode = 'attract';
+      modeAttract.className = 'flex-1 py-1 text-xs font-medium rounded-lg bg-white/15 text-white transition-all';
+      modeRepel.className = 'flex-1 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition-all';
+    });
+
+    modeRepel.addEventListener('click', () => {
+      cursorMode = 'repel';
+      modeRepel.className = 'flex-1 py-1 text-xs font-medium rounded-lg bg-white/15 text-white transition-all';
+      modeAttract.className = 'flex-1 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition-all';
+    });
+
+    /* ============================
+       4. 3D TILT CARD & SPARKLES
+    ============================ */
+    const tiltCard = document.getElementById('tiltCard');
+    const tiltGlare = document.getElementById('tiltGlare');
+    const burstCountEl = document.getElementById('burstCount');
+    let burstCount = 0;
+
+    tiltCard.addEventListener('mousemove', (e) => {
+      const rect = tiltCard.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rotateY = ((x / rect.width) - 0.5) * 22;
+      const rotateX = ((y / rect.height) - 0.5) * -22;
+      tiltCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+      tiltGlare.style.opacity = '1';
+      tiltGlare.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.22), transparent 58%)`;
+    });
+
+    tiltCard.addEventListener('mouseleave', () => {
+      tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      tiltGlare.style.opacity = '0';
+    });
+
+    tiltCard.addEventListener('click', (e) => {
+      const rect = tiltCard.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      burstCount++;
+      burstCountEl.textContent = burstCount;
+
+      const ring = document.createElement('span');
+      ring.className = 'ripple-ring';
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y}px`;
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+      tiltCard.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+
+      for (let i = 0; i < 12; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'sparkle';
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.3;
+        const dist = 45 + Math.random() * 55;
+        spark.style.left = `${x}px`;
+        spark.style.top = `${y}px`;
+        spark.style.background = i % 2 === 0 ? currentTheme.c1 : currentTheme.c2;
+        spark.style.boxShadow = `0 0 8px ${spark.style.background}`;
+        spark.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        tiltCard.appendChild(spark);
+        setTimeout(() => spark.remove(), 760);
+      }
+    });
+
+    /* ============================
+       5. WEB AUDIO SYNTH / DRUMS
+    ============================ */
+    let audioCtx;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      const ctxA = getAudioCtx();
+      const now = ctxA.currentTime;
+
+      if (type === 'kick') {
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+        gain.gain.setValueAtTime(0.85, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'snare') {
+        const bufferSize = ctxA.sampleRate * 0.12;
+        const buffer = ctxA.createBuffer(1, bufferSize, ctxA.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ctxA.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctxA.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1100;
+        const gain = ctxA.createGain();
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctxA.destination);
+        noise.start(now);
+      } else if (type === 'hihat') {
+        const bufferSize = ctxA.sampleRate * 0.05;
+        const buffer = ctxA.createBuffer(1, bufferSize, ctxA.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ctxA.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctxA.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 6000;
+        const gain = ctxA.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctxA.destination);
+        noise.start(now);
+      } else if (type === 'synth1' || type === 'synth2') {
+        const freqs = type === 'synth1' ? [261.63, 329.63, 392.0] : [349.23, 440.0, 523.25];
+        freqs.forEach((f) => {
+          const osc = ctxA.createOscillator();
+          const gain = ctxA.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(ctxA.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        });
+      } else if (type === 'laser') {
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(720, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+    }
+
+    function triggerPad(btn) {
+      if (!btn) return;
+      playSound(btn.dataset.sound);
+      btn.classList.add('active');
+      setTimeout(() => btn.classList.remove('active'), 150);
+    }
+
+    document.querySelectorAll('.pad-btn').forEach((btn) => {
+      btn.addEventListener('click', () => triggerPad(btn));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const btn = document.querySelector(`.pad-btn[data-key="${e.key.toLowerCase()}"]`);
+      if (btn) triggerPad(btn);
+    });
+
+    /* ============================
+       6. REACTION SPEED MINI-GAME
+    ============================ */
+    const reactionBox = document.getElementById('reactionBox');
+    const reactionIcon = document.getElementById('reactionIcon');
+    const reactionTitle = document.getElementById('reactionTitle');
+    const reactionSub = document.getElementById('reactionSub');
+    const lastScoreEl = document.getElementById('lastScore');
+    const bestScoreEl = document.getElementById('bestScore');
+
+    let reactionState = 'idle'; // idle | waiting | ready
+    let reactionTimeout;
+    let startTime = 0;
+    let bestScore = localStorage.getItem('aether_best_ms') ? Number(localStorage.getItem('aether_best_ms')) : null;
+    if (bestScore) bestScoreEl.textContent = `${bestScore}ms`;
+
+    reactionBox.addEventListener('click', () => {
+      if (reactionState === 'idle') {
+        reactionState = 'waiting';
+        reactionBox.className = 'w-full h-56 rounded-2xl border border-amber-400/40 bg-amber-500/20 transition-colors flex flex-col items-center justify-center gap-2 select-none px-4 text-center';
+        reactionIcon.textContent = '⏳';
+        reactionTitle.textContent = 'Wait for green...';
+        reactionSub.textContent = 'Do not click too early';
+
+        const delay = 1400 + Math.random() * 2400;
+        reactionTimeout = setTimeout(() => {
+          reactionState = 'ready';
+          startTime = performance.now();
+          reactionBox.className = 'w-full h-56 rounded-2xl border border-emerald-400 bg-emerald-500/35 shadow-[0_0_40px_rgba(16,185,129,0.4)] transition-colors flex flex-col items-center justify-center gap-2 select-none px-4 text-center';
+          reactionIcon.textContent = '🚀';
+          reactionTitle.textContent = 'CLICK NOW!';
+          reactionSub.textContent = 'Go! Go! Go!';
+        }, delay);
+      } else if (reactionState === 'waiting') {
+        clearTimeout(reactionTimeout);
+        reactionState = 'idle';
+        reactionBox.className = 'w-full h-56 rounded-2xl border border-rose-400/50 bg-rose-500/20 transition-colors flex flex-col items-center justify-center gap-2 select-none px-4 text-center';
+        reactionIcon.textContent = '⚠️';
+        reactionTitle.textContent = 'Too soon!';
+        reactionSub.textContent = 'Click to try again';
+      } else if (reactionState === 'ready') {
+        const ms = Math.round(performance.now() - startTime);
+        reactionState = 'idle';
+        lastScoreEl.textContent = `${ms}ms`;
+        if (!bestScore || ms < bestScore) {
+          bestScore = ms;
+          localStorage.setItem('aether_best_ms', bestScore);
+          bestScoreEl.textContent = `${bestScore}ms`;
+          showToast(`New best reaction: ${ms}ms!`);
+        }
+        reactionBox.className = 'w-full h-56 rounded-2xl border border-white/15 bg-slate-900/70 hover:bg-slate-800/70 transition-colors flex flex-col items-center justify-center gap-2 select-none px-4 text-center';
+        reactionIcon.textContent = '🏆';
+        reactionTitle.textContent = `${ms} ms`;
+        reactionSub.textContent = 'Click to test again';
+      }
+    });
+
+    /* ============================
+       7. GRADIENT & PALETTE STUDIO
+    ============================ */
+    const gradientPreview = document.getElementById('gradientPreview');
+    const swatchRow = document.getElementById('swatchRow');
+    const gradientCode = document.getElementById('gradientCode');
+    const genGradientBtn = document.getElementById('genGradientBtn');
+    let currentGradientCSS = '';
+
+    function randomHex() {
+      const h = Math.floor(Math.random() * 360);
+      const s = 72 + Math.floor(Math.random() * 22);
+      const l = 52 + Math.floor(Math.random() * 14);
+      const a = s / 100 * Math.min(l / 100, 1 - l / 100);
+      const f = (n) => {
+        const k = (n + h / 30) % 12;
+        const color = l / 100 - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+      };
+      return `#${f(0)}${f(8)}${f(4)}`;
+    }
+
+    function generatePalette() {
+      const c1 = randomHex();
+      const c2 = randomHex();
+      const c3 = randomHex();
+      const angle = [45, 90, 120, 135, 160][Math.floor(Math.random() * 5)];
+      currentGradientCSS = `background: linear-gradient(${angle}deg, ${c1}, ${c2}, ${c3});`;
+
+      gradientPreview.style.background = `linear-gradient(${angle}deg, ${c1}, ${c2}, ${c3})`;
+      gradientCode.textContent = currentGradientCSS;
+
+      swatchRow.innerHTML = '';
+      [c1, c2, c3].forEach((hex) => {
+        const btn = document.createElement('button');
+        btn.className = 'rounded-xl p-2.5 bg-white/5 border border-white/10 hover:border-white/30 transition-all flex items-center gap-2.5 group';
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg shadow-inner shrink-0" style="background:${hex}"></span>
+          <span class="font-mono text-xs text-slate-200 group-hover:text-white">${hex}</span>
+        `;
+        btn.addEventListener('click', () => copyText(hex, `Copied color ${hex}`));
+        swatchRow.appendChild(btn);
+      });
+    }
+
+    genGradientBtn.addEventListener('click', generatePalette);
+    gradientPreview.addEventListener('click', () => copyText(currentGradientCSS, 'Copied CSS gradient!'));
+    gradientCode.addEventListener('click', () => copyText(currentGradientCSS, 'Copied CSS gradient!'));
+
+    /* ============================
+       8. SCROLL REVEAL & BOOT
+    ============================ */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    window.onload = () => {
+      resizeCanvas();
+      animateParticles();
+      generatePalette();
+    };
+  </script>
+</body>
+</html>
