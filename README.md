@@ -23,3 +23,16 @@ How docker works? <br>
 - Docker image is produced from the Dockerfile. This image can be used as much you want. It's like a model of what it is. It's a reusable thing. For example, Dockerfile is a instruction manual or piece of paper how to make a house. Docker image is the model which is drawn from that piece of paper. This model can be used to produce many houses.
 
 - Docker container is the product which comes from the docker image. This means, docker container is the house.
+<br>
+
+Lets Start with Docker Now:
+<br>
+
+- docker --version = it will show the docker version. If it does you have successfully installed docker.
+- docker images = it will throw and error you need to set permission to docker because you haven't given any permission yet.
+- cat /etc/group = You will see docker has no permission to the user. (You will see this: docker:x:109:)
+- type in whoami = it will give you the username
+- sudo usermod -aG docker $USER = it will give permission to the current user
+- Now type in again cat/etc/group you will see user got added for permission.
+- sudo reboot = the VM will restart and your applied permissions will be set. You will have to log back in again.
+- docker images= now you should not see anymore errors.
