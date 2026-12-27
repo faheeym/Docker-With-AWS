@@ -14,6 +14,7 @@ Do the followings after logging in Linux machine through your terminal:
 
 - Very first command must type: sudo apt update. This updates your linux machine to latest.
 - sudo apt install docker.io = This installs docker into your machine. 
+- sudo apt install tree = it installs tree which lets you see the files or folder structures better.
 
 <br>
 How docker works? <br>
@@ -36,3 +37,31 @@ Lets Start with Docker Now:
 - Now type in again cat/etc/group you will see user got added for permission.
 - sudo reboot = the VM will restart and your applied permissions will be set. You will have to log back in again.
 - docker images= now you should not see anymore errors.
+
+<br>
+
+- mkdir Web = creates directory name Web
+- cd Web = goes inside the Web directory
+- vim website.html = creates and open the file in vim. Paste the html and click esc button and type :wq
+
+<br>
+Create Dockerfile
+<br>
+
+- vim Dockerfile (type the the commands below inside this file and save and quit) <br>
+FROM nginx:latest <br>
+
+COPY website.html /usr/share/nginx/html/website.html <br>
+
+EXPOSE 80 <br>
+
+CMD ["nginx", "-g", "daemon off;"] <br>
+
+
+================================================== <br>
+
+<br>
+
+- docker build -t web-app:v1 . = builds the docker image from the dockerfile
+- docker run -d --name website-container -p 8080:80 web-app:v1
+
