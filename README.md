@@ -48,7 +48,7 @@ Lets Start with Docker Now:
 Create Dockerfile
 <br>
 
-- vim Dockerfile (type the the commands below inside this file and save and quit) <br>
+vim Dockerfile (type the the commands below inside this file and save and quit) <br>
 FROM nginx:latest <br>
 
 COPY website.html /usr/share/nginx/html/index.html <br>
