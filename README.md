@@ -67,4 +67,4 @@ CMD ["nginx", "-g", "daemon off;"] <br>
 - docker run -d --name website-container -p 8080:80 web-app:v1
 
 - docker rm -f $(docker ps -a -q) = removes every container on machine
-- docker rmi -f $(docker images -a -1) = removes every images on the machine
+- docker rmi -f $(docker images -a -q) = removes every images on the machine
