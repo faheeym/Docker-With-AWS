@@ -66,3 +66,5 @@ CMD ["nginx", "-g", "daemon off;"] <br>
 - docker build -t web-app:v1 . = builds the docker image from the dockerfile
 - docker run -d --name website-container -p 8080:80 web-app:v1
 
+- docker rm -f $(docker ps -a -q) = removes every container on machine
+- docker rmi -f $(docker images -a -1) = removes every images on the machine
