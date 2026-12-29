@@ -33,14 +33,14 @@ networks:
 
 <br>
 
-make a .env file <br>
+make a .env file on EC2 DB<br>
 
-MONGO_INITDB_ROOT_USERNAME=expense_admin
+MONGO_INITDB_ROOT_USERNAME=<USERNAME from EC2 UI>
 MONGO_INITDB_ROOT_PASSWORD=<Password FROM EC2 UI .env file>
 MONGO_INITDB_DATABASE=<DB NAME FROM EC2 UI .env file>
 
 <br>
-inside root .env file 
+inside root .env file in UI+Backend
 
 MONGO_URI=mongodb://<DB_USERNAME>:<DB_PASSWORD>@<private ipv4 address from EC2 DB>/<DB_NAME>?authSource=admin
 CORS_ORIGIN=<PUBLIC Public IPv4 address from EC2 UI>
