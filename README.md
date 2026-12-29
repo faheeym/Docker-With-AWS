@@ -88,6 +88,6 @@ Advance Usage of Docker <br>
 
 <br>
 
-It's better to use this command. It brings back old data previously. <br>
+It's better to use this command. It brings back old data previously used. <br>
 
 - docker compose up -d --build = This will build all images and containers with the last backup data
