@@ -36,5 +36,19 @@ networks:
 make a .env file <br>
 
 MONGO_INITDB_ROOT_USERNAME=expense_admin
-MONGO_INITDB_ROOT_PASSWORD=hello1234
-MONGO_INITDB_DATABASE=expense_tracker
+MONGO_INITDB_ROOT_PASSWORD=<Password FROM EC2 UI .env file>
+MONGO_INITDB_DATABASE=<DB NAME FROM EC2 UI .env file>
+
+<br>
+inside root .env file 
+
+MONGO_URI=mongodb://<DB_USERNAME>:<DB_PASSWORD>@<private ipv4 address from EC2 DB>/<DB_NAME>?authSource=admin
+CORS_ORIGIN=<PUBLIC Public IPv4 address from EC2 UI>
+
+
+<br>
+
+on EC2 security inbound rule add this port : <br>
+
+- port range: 27017
+- source: Private IPv4 addresses from EC2 UI/32
