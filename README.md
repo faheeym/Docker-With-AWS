@@ -78,4 +78,16 @@ Advance Usage of Docker <br>
 
 <br>
 
--docker compose up -d --build =builds all docker projects. Creates images and creates the containers 
+- docker compose up -d --build =builds all docker projects. Creates images and creates the containers 
+
+<br> How to delete everything and start from scratch? <br>
+
+- docker compose down = it will turn off all the containers and images and delete them
+
+- docker compose build --no-cache = it will build everything from scartch but will not bring back any old data
+
+<br>
+
+It's better to use this command. It brings back old data previously. <br>
+
+- docker compose up -d --build = This will build all images and containers with the last backup data
