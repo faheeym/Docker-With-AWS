@@ -68,3 +68,14 @@ CMD ["nginx", "-g", "daemon off;"] <br>
 
 - docker rm -f $(docker ps -a -q) = removes every container on machine
 - docker rmi -f $(docker images -a -q) = removes every images on the machine
+
+<br>
+Advance Usage of Docker <br>
+
+- sudo apt install -y docket.io docker-compose-v2 = This will install docker and docker compose at the same time without pressing yes or other permissions.
+- sudo systemctl enable docker = enables docker
+- sudo systemctl start docker = starts docker
+
+<br>
+
+-docker compose up -d --build =builds all docker projects. Creates images and creates the containers 
