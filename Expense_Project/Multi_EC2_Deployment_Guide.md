@@ -60,10 +60,10 @@ In the AWS Console, update the **EC2 #2 (Database)** security group to allow tra
 
 ## EC2 #1: Application Server (UI + Backend)
 
-### 1. Update Root `.env` File
+### 1. Create Root `.env` File
 Inside the root `.env` file on the UI + Backend EC2 instance, configure the database connection string and CORS origin:
 
 ```env
-MONGO_URI=mongodb://<DB_USERNAME>:<DB_PASSWORD>@<PRIVATE_IPV4_OF_EC2_DB>/<DB_NAME>?authSource=admin
+MONGO_URI=mongodb://<DB_USERNAME>:<DB_PASSWORD>@<PRIVATE_IPV4_OF_EC2_DB>:27017/<DB_NAME>?authSource=admin
 CORS_ORIGIN=http://<PUBLIC_IPV4_OF_EC2_UI+BACKEND>
 ```
