@@ -3,8 +3,11 @@
 In this setup, the application containers (UI + Backend) run on **EC2 #1**, while the MongoDB database runs on a separate **EC2 #2** instance.
 
 ## Overview of Changes
-- Created a new `.env` file for environment configuration.
+- Created a new `.env` file for environment configuration in EC2 #2 (Database).
+- Created a new `docker-compose.yml` file in EC2 #2 (Database) to run the container/images on a different machine.
 - Modified `docker-compose.yml` to support the split architecture.
+- Modified /frontend/nginx/default.conf
+- Modified /backend/src/server.js
 
 ---
 
@@ -51,7 +54,7 @@ MONGO_INITDB_DATABASE=<DB_NAME_FROM_EC2_APP>
 In the AWS Console, update the **EC2 #2 (Database)** security group to allow traffic from the application server:
 - **Type:** Custom TCP
 - **Port range:** `27017`
-- **Source:** `<PRIVATE_IPV4_OF_EC2_APP>/32`
+- **Source:** `<PRIVATE_IPV4_OF_EC2_FROM_EC2#1 (UI+BACKEND)>/32`
 
 ---
 
@@ -62,5 +65,5 @@ Inside the root `.env` file on the UI + Backend EC2 instance, configure the data
 
 ```env
 MONGO_URI=mongodb://<DB_USERNAME>:<DB_PASSWORD>@<PRIVATE_IPV4_OF_EC2_DB>/<DB_NAME>?authSource=admin
-CORS_ORIGIN=http://<PUBLIC_IPV4_OF_EC2_APP>
+CORS_ORIGIN=http://<PUBLIC_IPV4_OF_EC2_UI+BACKEND>
 ```
